@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08080f">
+<meta name="description" content="Рандомайзер онлайн: колесо фортуны, случайный выбор из списка и броски кубиков. Бесплатно, без регистрации, работает офлайн.">
+<meta property="og:title" content="Рандомайзер — колесо фортуны, случайный выбор и кубики">
+<meta property="og:description" content="Пусть решит случай: крутите колесо, выбирайте из списка, бросайте кубики.">
+<meta property="og:type" content="website">
+<title>Рандомайзер — колесо фортуны, случайный выбор и кубики</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <span class="orb orb-a"></span>
+  <span class="orb orb-b"></span>
+  <span class="orb orb-c"></span>
+  <span class="grain"></span>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="Рандомайзер — на главную">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="13" stroke="url(#g1)" stroke-width="2.2"/>
+        <path d="M16 3v26M3 16h26M7 7l18 18M25 7L7 25" stroke="url(#g1)" stroke-width="1.6" opacity=".55"/>
+        <circle cx="16" cy="16" r="4.2" fill="url(#g1)"/>
+        <defs>
+          <linearGradient id="g1" x1="3" y1="3" x2="29" y2="29" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#8b6bff"/><stop offset="1" stop-color="#22d3ee"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <strong>Рандомайзер</strong>
+      <small>пусть решит случай</small>
+    </span>
+  </a>
+
+  <nav class="tabs" role="tablist" aria-label="Режим работы">
+    <button class="tab is-active" role="tab" id="tab-wheel" aria-selected="true" aria-controls="panel-wheel" data-mode="wheel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v9l6.4 6.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
+      <span>Колесо</span>
+    </button>
+    <button class="tab" role="tab" id="tab-picker" aria-selected="false" aria-controls="panel-picker" data-mode="picker">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17.5 15.5l1.2 2.7 2.8 1.1-2.8 1.1-1.2 2.6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" opacity="0"/><circle cx="19" cy="6" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>Рандомайзер</span>
+    </button>
+    <button class="tab" role="tab" id="tab-dice" aria-selected="false" aria-controls="panel-dice" data-mode="dice">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="9" cy="15" r="1.5" fill="currentColor"/></svg>
+      <span>Кубики</span>
+    </button>
+  </nav>
+
+  <button class="icon-btn" id="soundToggle" type="button" aria-pressed="true" title="Выключить звук">
+    <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 8.5a5 5 0 010 7M18.6 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
+</header>
+
+<main class="wrap">
+
+  <!-- ══════════ КОЛЕСО ══════════ -->
+  <section class="view is-active" id="panel-wheel" role="tabpanel" aria-labelledby="tab-wheel">
+    <div class="layout">
+
+      <div class="stage card">
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas id="wheel" width="640" height="640" role="img" aria-label="Колесо фортуны"></canvas>
+          <button class="hub" id="spin" type="button">
+            <span class="hub-label">Крутить</span>
+            <span class="hub-ring" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="result" id="wheelResult" hidden aria-live="polite">
+          <span class="result-kicker">Победитель</span>
+          <strong class="result-name" id="wheelWinner">—</strong>
+        </div>
+        <p class="hint" id="wheelHint">Добавьте участников — и нажмите «Крутить»</p>
+      </div>
+
+      <aside class="side card">
+        <div class="side-head">
+          <h2>Участники <span class="count" id="wheelCount">0</span></h2>
+          <button class="link-btn" id="wheelDemo" type="button">Пример</button>
+        </div>
+
+        <form class="add-row" id="wheelForm" autocomplete="off">
+          <input id="wheelInput" type="text" maxlength="48" placeholder="Имя или вариант" aria-label="Новый участник">
+          <button class="add-btn" type="submit" aria-label="Добавить участников">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </form>
+
+        <ul class="chips" id="wheelList" aria-label="Список участников"></ul>
+
+        <div class="side-tools">
+          <button class="ghost-btn" id="wheelShuffle" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l8 10h4M4 17h4l8-10h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17 4l3 3-3 3M17 14l3 3-3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Перемешать
+          </button>
+          <button class="ghost-btn danger" id="wheelClear" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Очистить
+          </button>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" id="wheelRemoveWinner" checked>
+          <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+          <span class="switch-text">Убирать победителя из списка</span>
+        </label>
+
+        <div class="history" id="wheelHistory" hidden>
+          <h3>История</h3>
+          <ol class="history-list" id="wheelHistoryList"></ol>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+
+  <!-- ══════════ РАНДОМАЙЗЕР ══════════ -->
+  <section class="view" id="panel-picker" role="tabpanel" aria-labelledby="tab-picker" hidden>
+    <div class="layout">
+
+      <div class="stage card">
+        <div class="pick-stage">
+          <div class="pick-display" id="pickDisplay">
+            <span class="pick-label">Что выпадет?</span>
+            <strong class="pick-value" id="pickValue">—</strong>
+          </div>
+          <button class="btn-primary xl" id="pickBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h5l-1 8 8-10h-5l1-8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            Выбрать случайно
+          </button>
+          <p class="hint">Нажмите — и случай решит за вас</p>
+        </div>
+      </div>
+
+      <aside class="side card">
+        <div class="side-head">
+          <h2>Варианты <span class="count" id="pickCount">0</span></h2>
+          <button class="link-btn" id="pickDemo" type="button">Пример</button>
+        </div>
+
+        <form class="add-row" id="pickForm" autocomplete="off">
+          <input id="pickInput" type="text" maxlength="64" placeholder="Например: пицца" aria-label="Новый вариант">
+          <button class="add-btn" type="submit" aria-label="Добавить вариант">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </form>
+
+        <ul class="chips" id="pickList" aria-label="Список вариантов"></ul>
+
+        <div class="side-tools">
+          <button class="ghost-btn" id="pickShuffle" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l8 10h4M4 17h4l8-10h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17 4l3 3-3 3M17 14l3 3-3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Перемешать
+          </button>
+          <button class="ghost-btn danger" id="pickClear" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Очистить
+          </button>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" id="pickNoRepeat">
+          <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+          <span class="switch-text">Без повторов, пока не кончатся</span>
+        </label>
+
+        <div class="history" id="pickHistory" hidden>
+          <h3>История</h3>
+          <ol class="history-list" id="pickHistoryList"></ol>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+
+  <!-- ══════════ КУБИКИ ══════════ -->
+  <section class="view" id="panel-dice" role="tabpanel" aria-labelledby="tab-dice" hidden>
+    <div class="layout">
+
+      <div class="stage card">
+        <div class="dice-top">
+          <div class="seg" id="diceFaces" role="group" aria-label="Тип кубика">
+            <button class="seg-btn" data-sides="4" type="button">d4</button>
+            <button class="seg-btn is-active" data-sides="6" type="button">d6</button>
+            <button class="seg-btn" data-sides="8" type="button">d8</button>
+            <button class="seg-btn" data-sides="10" type="button">d10</button>
+            <button class="seg-btn" data-sides="12" type="button">d12</button>
+            <button class="seg-btn" data-sides="20" type="button">d20</button>
+            <button class="seg-btn" data-sides="100" type="button">d100</button>
+          </div>
+
+          <div class="stepper" role="group" aria-label="Количество кубиков">
+            <button id="diceMinus" type="button" aria-label="Меньше кубиков">−</button>
+            <span class="stepper-value"><b id="diceCount">1</b> <small>шт.</small></span>
+            <button id="dicePlus" type="button" aria-label="Больше кубиков">+</button>
+          </div>
+        </div>
+
+        <div class="dice-stage">
+          <div class="dice-row" id="diceRow"></div>
+          <div class="dice-total">
+            <span class="total-label">Сумма</span>
+            <strong id="diceTotal">—</strong>
+            <small id="diceFormula">d6 × 1</small>
+          </div>
+        </div>
+
+        <button class="btn-primary xl" id="rollDice" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="15" cy="15" r="1.4" fill="currentColor"/><circle cx="15" cy="9" r="1.4" fill="currentColor"/></svg>
+          Бросить кубики
+        </button>
+      </div>
+
+      <aside class="side card">
+        <div class="side-head">
+          <h2>Статистика</h2>
+        </div>
+        <dl class="stats">
+          <div><dt>Бросков</dt><dd id="diceRolls">0</dd></div>
+          <div><dt>Минимум</dt><dd id="diceMin">—</dd></div>
+          <div><dt>Максимум</dt><dd id="diceMax">—</dd></div>
+          <div><dt>Среднее</dt><dd id="diceAvg">—</dd></div>
+        </dl>
+        <div class="history" id="diceHistory" hidden>
+          <h3>Последние броски</h3>
+          <ol class="history-list" id="diceHistoryList"></ol>
+        </div>
+        <p class="side-note">Кубики честные: результат считается криптографическим генератором в браузере.</p>
+      </aside>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>Сделано для тех, кто не может выбрать.</span>
+  <span class="dot" aria-hidden="true">•</span>
+  <span>Работает без интернета после загрузки</span>
+</footer>
+
+<noscript>
+  <p style="position:fixed;inset:auto 0 0;padding:14px;text-align:center;background:#1b1030;color:#fff;font-family:sans-serif;z-index:99">
+    Для работы рандомайзера нужен JavaScript — включите его в настройках браузера.
+  </p>
+</noscript>
+
+<canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
